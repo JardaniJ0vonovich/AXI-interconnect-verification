@@ -125,11 +125,11 @@ class axi_xtn extends uvm_sequence_item;
 
 
     	constraint valid_AWBurst {
-        	AWBURST inside {0, 1, 2};
+        	soft AWBURST inside {0, 1, 2};
     	}
 
     	constraint valid_ARBurst {
-        	ARBURST inside {0, 1, 2};
+        	soft ARBURST inside {0, 1, 2};
     	}
 
 
