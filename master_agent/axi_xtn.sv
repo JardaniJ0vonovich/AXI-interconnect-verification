@@ -86,7 +86,7 @@ class axi_xtn extends uvm_sequence_item;
 
 
     	constraint valid_reset {
-		reset == 1'b1;
+		soft reset == 1'b1;
 	}
 
     	constraint valid_AWVALID {
