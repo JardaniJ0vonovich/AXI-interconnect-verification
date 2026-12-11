@@ -62,4 +62,175 @@ function void master_driver::connect_phase(uvm_phase phase);
 
 endfunction
 
+task master_driver::run_phase(uvm_phase phase);
 
+    forever begin
+
+        seq_item_port.get_next_item(xtn);
+
+        drive(xtn);
+
+        seq_item_port.item_done();
+
+    end
+
+endtask
+
+task master_driver::drive(axi_xtn xtn);
+
+    	fork
+        	begin
+            		if (xtn.AWVALID)
+                		drive_write_address(xtn);
+        	end
+
+        	begin
+            		if (xtn.AWVALID)
+                		drive_write_data(xtn);
+        	end
+
+        	begin
+            		if (xtn.AWVALID)
+                		drive_write_response(xtn);
+        	end
+
+        	begin
+            		if (xtn.ARVALID)
+                		drive_read_address(xtn);
+        	end
+
+        	begin
+            		if (xtn.ARVALID)
+                		drive_read_data(xtn);
+        	end
+    	join
+
+endtask
+
+task master_driver::drive_write_address(axi_xtn xtn);
+
+    	@(mas_if.mast_drv_cb);
+
+    	mas_if.mast_drv_cb.AWVALID <= 1'b1;
+    	mas_if.mast_drv_cb.AWID    <= xtn.AWID;
+    	mas_if.mast_drv_cb.AWADDR  <= xtn.AWADDR;
+    	mas_if.mast_drv_cb.AWLEN   <= xtn.AWLEN;
+    	mas_if.mast_drv_cb.AWSIZE  <= xtn.AWSIZE;
+    	mas_if.mast_drv_cb.AWBURST <= xtn.AWBURST;
+    	mas_if.mast_drv_cb.AWLOCK  <= xtn.AWLOCK;
+    	mas_if.mast_drv_cb.AWCACHE <= xtn.AWCACHE;
+    	mas_if.mast_drv_cb.AWPROT  <= xtn.AWPROT;
+    	mas_if.mast_drv_cb.AWQOS   <= xtn.AWQOS;
+    	mas_if.mast_drv_cb.AWUSER  <= xtn.AWUSER;
+
+    	do begin
+        	@(mas_if.mast_drv_cb);
+    	end
+    	while (!mas_if.mast_drv_cb.AWREADY);
+
+    	mas_if.mast_drv_cb.AWVALID <= 1'b0;
+
+    	`uvm_info("AXI_MASTER_DRIVER_WRITE_ADDRESS", $sformatf("Write address transaction:\n%s", xtn.sprint()), UVM_LOW)
+
+endtask
+
+
+task master_driver::drive_write_data(axi_xtn xtn);
+
+    	for (int i = 0; i < xtn.AWLEN + 1; i++) 
+	begin
+
+        	@(mas_if.mast_drv_cb);
+
+        	mas_if.mast_drv_cb.WVALID <= 1'b1;
+        	mas_if.mast_drv_cb.WUSER  <= xtn.WUSER;
+        	mas_if.mast_drv_cb.WDATA  <= xtn.WDATA[i];
+        	mas_if.mast_drv_cb.WSTRB  <= xtn.WSTRB[i];
+
+        	if (i == xtn.AWLEN)
+            		mas_if.mast_drv_cb.WLAST <= 1'b1;
+        	else
+            		mas_if.mast_drv_cb.WLAST <= 1'b0;
+
+        	do begin
+            		@(mas_if.mast_drv_cb);
+        	end
+        	while (!mas_if.mast_drv_cb.WREADY);
+
+    	end
+
+    	mas_if.mast_drv_cb.WVALID <= 1'b0;
+    	mas_if.mast_drv_cb.WLAST  <= 1'b0;
+
+    	`uvm_info("AXI_MASTER_DRIVER_WRITE_DATA", $sformatf("Write data transaction:\n%s", xtn.sprint()), UVM_LOW)
+
+endtask
+
+task master_driver::drive_write_response(axi_xtn xtn);
+
+    	mas_if.mast_drv_cb.BREADY <= 1'b1;
+
+    	@(mas_if.mast_drv_cb);
+
+    	do begin
+        	@(mas_if.mast_drv_cb);
+    	end
+    	while (!mas_if.mast_drv_cb.BVALID);
+
+    	mas_if.mast_drv_cb.BREADY <= 1'b0;
+
+    	`uvm_info("AXI_MASTER_DRIVER_WRITE_RESPONSE", "Write response received", UVM_LOW)
+
+endtask
+
+
+
+task master_driver::drive_read_address(axi_xtn xtn);
+
+    	@(mas_if.mast_drv_cb);
+
+    	mas_if.mast_drv_cb.ARVALID <= 1'b1;
+    	mas_if.mast_drv_cb.ARID    <= xtn.ARID;
+    	mas_if.mast_drv_cb.ARADDR  <= xtn.ARADDR;
+   	mas_if.mast_drv_cb.ARLEN   <= xtn.ARLEN;
+    	mas_if.mast_drv_cb.ARSIZE  <= xtn.ARSIZE;
+    	mas_if.mast_drv_cb.ARBURST <= xtn.ARBURST;
+    	mas_if.mast_drv_cb.ARLOCK  <= xtn.ARLOCK;
+    	mas_if.mast_drv_cb.ARCACHE <= xtn.ARCACHE;
+    	mas_if.mast_drv_cb.ARPROT  <= xtn.ARPROT;
+    	mas_if.mast_drv_cb.ARQOS   <= xtn.ARQOS;
+    	mas_if.mast_drv_cb.ARUSER  <= xtn.ARUSER;
+
+    	do begin
+        	@(mas_if.mast_drv_cb);
+    	end
+    	while (!mas_if.mast_drv_cb.ARREADY);
+
+    	mas_if.mast_drv_cb.ARVALID <= 1'b0;
+
+    	`uvm_info("AXI_MASTER_DRIVER_READ_ADDRESS", $sformatf("Read address transaction:\n%s", xtn.sprint()), UVM_LOW)
+
+endtask
+
+task master_driver::drive_read_data(axi_xtn xtn);
+
+    	xtn.RDATA = new[xtn.ARLEN + 1];
+
+    	for (int i = 0; i < xtn.ARLEN + 1; i++) 
+	begin
+        	mas_if.mast_drv_cb.RREADY <= 1'b1;
+
+        	do begin
+            		@(mas_if.mast_drv_cb);
+        	end
+        	while (!mas_if.mast_drv_cb.RVALID);
+
+        	xtn.RDATA[i] = mas_if.mast_drv_cb.RDATA;
+
+    	end
+
+    	mas_if.mast_drv_cb.RREADY <= 1'b0;
+
+    	`uvm_info("AXI_MASTER_DRIVER_READ_DATA", $sformatf("Read data transaction:\n%s", xtn.sprint()), UVM_LOW)
+
+endtask
