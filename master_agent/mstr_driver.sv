@@ -33,14 +33,14 @@ endclass
 function master_driver::new(string name = "master_driver", uvm_component parent = null);
 
     	super.new(name, parent);
-    	sem  = new(1);
-    	sem1 = new(1);
+    	sem  = new();
+    	sem1 = new();
     	sem2 = new(1);
     	sem3 = new(1);
     	sem4 = new(1);
     	sem5 = new(1);
     	sem6 = new(1);
-    	sem7 = new(1);
+    	sem7 = new();
 
 endfunction
 
@@ -80,30 +80,41 @@ task master_driver::drive(axi_xtn xtn);
 
     	fork
         	begin
-            		if (xtn.AWVALID)
-                		drive_write_address(xtn);
+            		sem2.get(1);
+                	drive_write_address(xtn);
+			sem2.put(1);
+			sem.put(1);
         	end
 
         	begin
-            		if (xtn.AWVALID)
-                		drive_write_data(xtn);
+			sem.get(1);
+			sem3.get(1);
+                	drive_write_data(xtn);
+			sem3.put(1);
+			sem1.put(1);
         	end
 
         	begin
-            		if (xtn.AWVALID)
-                		drive_write_response(xtn);
+            		sem1.get(1);
+			sem4.get(1);
+                	drive_write_response(xtn);
+			sem4.put(1);
         	end
 
         	begin
-            		if (xtn.ARVALID)
-                		drive_read_address(xtn);
+            		sem5.get(1);
+                	drive_read_address(xtn);
+			sem5.put(1);
+			sem7.put(1);
         	end
 
         	begin
-            		if (xtn.ARVALID)
-                		drive_read_data(xtn);
+            		sem7.get(1);
+			sem6.get(1);
+                	drive_read_data(xtn);
+			sem6.put(1);
         	end
-    	join
+	join_any
 
 endtask
 
