@@ -1,8 +1,6 @@
-class reset_sequence extends uvm_sequence #(axi_xtn);
+class reset_sequence extends uvm_sequence #(reset_trans);
 
     	`uvm_object_utils(reset_sequence)
-
-    	axi_xtn req;
 
     	function new(string name = "reset_sequence");
         	super.new(name);
@@ -10,7 +8,7 @@ class reset_sequence extends uvm_sequence #(axi_xtn);
 
     	task body();
 
-        	req = axi_xtn::type_id::create("req");
+        	req = reset_trans::type_id::create("req");
 
         	start_item(req);
 

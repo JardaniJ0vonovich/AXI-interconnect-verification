@@ -1,4 +1,4 @@
-class reset_sequencer extends uvm_sequencer #(axi_xtn);
+class reset_sequencer extends uvm_sequencer #(reset_trans);
 
     	`uvm_component_utils(reset_sequencer)
 
