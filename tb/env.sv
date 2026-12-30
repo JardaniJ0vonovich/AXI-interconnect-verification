@@ -69,11 +69,9 @@ function void env::connect_phase(uvm_phase phase);
 
         	foreach(slv_top[i]) 
 		begin
-            		slv_top[i].slv_agt.slv_mon.monitor_port.connect( sb.slv_imp[i] );
+            		slv_top[i].slv_agt.mon.monitor_port.connect( sb.slv_imp[i] );
         	end
 
     	end
 
 endfunction
-
-endclass

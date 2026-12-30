@@ -8,6 +8,17 @@ class reset_sequence extends uvm_sequence #(reset_trans);
 
     	task body();
 
+        // Assert reset
+        	req = reset_trans::type_id::create("req");
+
+        	start_item(req);
+
+        	if (!req.randomize() with { reset == 1'b1; })
+            		`uvm_fatal("RESET_SEQ", "Reset randomization failed")
+
+        	finish_item(req);
+
+        	// Deassert reset
         	req = reset_trans::type_id::create("req");
 
         	start_item(req);
